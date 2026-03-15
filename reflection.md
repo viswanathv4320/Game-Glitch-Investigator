@@ -4,15 +4,22 @@ Answer each question in 3 to 5 sentences. Be specific and honest about what actu
 
 ## 1. What was broken when you started?
 
-- What did the game look like the first time you ran it?
-- List at least two concrete bugs you noticed at the start  
-  (for example: "the hints were backwards").
-The hints were reversed. So when the secret number is actually higher, it says "Go Lower" instead of "Go Higher"
-"New Game" button doesn't work the way it should. All the setting should reset and be ready for a new game, but instead only the Hint and Text is being cleared. It is currently only generating a new Secret number, but it is not clearing the history.
-When  "Hard" Difficulty level is selected, the main window text doesn't change. It says Range of numbers if from 1 to 50 on the left, but in the main screen it still says select a number from 1 to 100. 
-Number of Attempts also seem inconsistent for all difficulty levels.
-Hard range should be 1 to 100, normal range should be 1 to 50.
+When the game was first executed, several issues were noticeable in the gameplay logic and UI behavior.
 
+**Bugs observed:**
+
+- **Incorrect hint direction**  
+  The hint logic was reversed. When the secret number was actually higher than the user's guess, the game displayed "Go Lower" instead of "Go Higher".
+
+- **New Game button did not reset the game properly**  
+  Clicking the **New Game** button generated a new secret number, but other game state elements were not reset.  
+  The guess history remained from the previous round, and the game was not fully cleared for a fresh start.
+
+- **Difficulty level text inconsistency**  
+  When selecting **Hard** difficulty, the sidebar correctly showed the range as **1–50**, but the main screen still displayed the message **"Select a number from 1 to 100"**, causing confusion about the valid guessing range.
+
+- **Inconsistent attempt limits across difficulty levels**  
+  The number of allowed attempts did not appear to match the intended difficulty settings. The ranges and attempt counts for **Normal** and **Hard** difficulty were inconsistent with the expected design (Normal should use a smaller range than Hard).
 
 
 Need 
@@ -24,19 +31,38 @@ Need
 Copilot 
 
 - Give one example of an AI suggestion that was correct (including what the AI suggested and how you verified the result).
-*Example*
-Prompt - Refactor update_score function to logic_utils.py from app.py, fixing the bug that is mentioned. Update app.py to call the function from logic_utils.py. There's another thing that should be added. If all the attempts are over, and user hasn't guessed the secret number, from the number of attempts that is defined for the difficulty level, the user gets 0 points.
-AI suggestion - The agent refactored the update_score function into logic_utils.py and resolved the mentioned bug. It also corrected variable references throughout app.py. For example, the number range prompt was updated from the hardcoded "guess the number between 0 and 100" to the dynamic {low} and {high} variables, properly reflecting the different ranges across difficulty levels. Furthermore, it introduced an attempt_limit variable tied to the selected difficulty level, which was passed into update_score so that scores are calculated relative to the number of allowed attempts. If a player uses all their attempts without guessing correctly, they are awarded 0 points.
-pytest script has been written to test this bug and streamlit application is also manually tested.
+### Example of a correct AI suggestion
 
-- Give one example of an AI suggestion that was incorrect or misleading (including what the AI suggested and how you verified the result).
-*Example*
-Asked to generate pytest case for the above fix that it has done. 
-Prompt - generate a pytest case in test/test_game_logic.py to test the fix that you have made.
-AI suggestion - The AI created the test script, however when running pytest it resulted in assertion errors. After inspecting logic_utils.py, the check_guess function was returning a tuple (e.g. ('Win', '🎉 Correct!')), but the generated test was asserting against a plain string like "Win". The fix was to update the assertions to check result[0] instead. 	
+**Prompt**  
+Refactor `update_score` function to `logic_utils.py` from `app.py`, fixing the bug that is mentioned. Update `app.py` to call the function from `logic_utils.py`. Also add logic so that if all attempts are used and the user has not guessed the secret number, the player receives 0 points.
 
-Sent this prompt again to fix the issue - The pytest tests are failing with assertion errors because check_guess returns a tuple, but the tests are comparing against a plain string. Update the assertions in test_game_logic.py to check result[0] instead. 
-AI has fixed the issue and all the four tests has passed when pytest is executed. 
+**AI Suggestion**  
+The agent refactored the `update_score` function into `logic_utils.py` and updated `app.py` to call the function from there. It also corrected variable references across the code. For example, the number range prompt was changed from the hardcoded text **"guess the number between 0 and 100"** to dynamic `{low}` and `{high}` variables so that the correct range is displayed for each difficulty level.
+
+Additionally, the agent introduced an `attempt_limit` variable tied to the selected difficulty level. This value was passed into `update_score` so that scoring is calculated relative to the allowed number of attempts. If a player uses all attempts without guessing the correct number, the score is set to **0 points**.
+
+The fix was verified by:
+- Writing a `pytest` test script
+- Running the Streamlit application and manually testing the gameplay behavior
+
+### Example of an incorrect or misleading AI suggestion
+
+**Prompt**  
+Generate a pytest case in `test/test_game_logic.py` to test the fix that you have made.
+
+**AI Suggestion**  
+The AI generated a test script, but when running `pytest`, the tests failed with assertion errors.
+
+After reviewing the code, it was found that the `check_guess` function in `logic_utils.py` returns a **tuple** (for example `('Win', '🎉 Correct!')`). However, the generated tests were comparing the result against a **plain string** such as `"Win"`.
+
+This caused the assertions to fail.
+
+To fix the issue, the following prompt was used:
+
+**Follow-up Prompt**  
+The pytest tests are failing with assertion errors because `check_guess` returns a tuple, but the tests are comparing against a plain string. Update the assertions in `test_game_logic.py` to check `result[0]` instead.
+
+After this correction, the AI updated the test script and all **four tests passed successfully when running pytest**.
 
 ---
 

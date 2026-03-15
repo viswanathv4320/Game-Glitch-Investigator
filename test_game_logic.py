@@ -1,4 +1,4 @@
-from logic_utils import check_guess, update_score, parse_guess
+from logic_utils import check_guess, update_score, parse_guess, init_high_scores, update_high_score, guess_closeness
 
 def test_parse_guess_valid_within_range():
     ok, value, err = parse_guess("10", 1, 20)
@@ -154,3 +154,31 @@ def test_update_score_attempt_counting_behavior():
     score_after_attempt_2 = update_score(score_after_attempt_1, "Too High", 2, 5)
     assert score_after_attempt_2 == 80
     assert score_after_attempt_1 == 90
+
+
+def test_init_high_scores_values_are_zero():
+    hs = init_high_scores()
+    assert hs == {"Easy": 0, "Normal": 0, "Hard": 0}
+
+
+def test_update_high_score_updates_only_if_higher():
+    hs = init_high_scores()
+    hs = update_high_score(hs, "Normal", 50)
+    assert hs["Normal"] == 50
+    hs = update_high_score(hs, "Normal", 40)
+    assert hs["Normal"] == 50
+    hs = update_high_score(hs, "Normal", 70)
+    assert hs["Normal"] == 70
+
+
+def test_guess_closeness_returns_distance_when_ints():
+    assert guess_closeness(30, 50) == 20
+    assert guess_closeness(55, "50") == 5
+
+
+def test_guess_closeness_returns_none_for_invalid_secret():
+    assert guess_closeness(30, "abc") is None
+
+
+def test_guess_closeness_returns_none_for_nonint_guess():
+    assert guess_closeness("30", 50) is None
