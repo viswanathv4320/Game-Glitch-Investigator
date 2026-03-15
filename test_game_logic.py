@@ -1,4 +1,99 @@
-from logic_utils import check_guess, update_score
+from logic_utils import check_guess, update_score, parse_guess
+
+def test_parse_guess_valid_within_range():
+    ok, value, err = parse_guess("10", 1, 20)
+    assert ok is True
+    assert value == 10
+    assert err is None
+
+def test_parse_guess_decimal_string_edge_case_whole_value():
+    ok, value, err = parse_guess("10.0", 1, 20)
+    assert ok is False
+    assert value is None
+    assert err == "That is not a number."
+
+def test_parse_guess_out_of_range_returns_error():
+    ok, value, err = parse_guess("25", 1, 20)
+    assert ok is False
+    assert value is None
+    assert "between 1 and 20" in err
+
+def test_parse_guess_not_a_number():
+    ok, value, err = parse_guess("abc", 1, 20)
+    assert ok is False
+    assert value is None
+    assert err == "That is not a number."
+
+
+def test_parse_guess_none_returns_enter_a_guess():
+    ok, value, err = parse_guess(None, 1, 20)
+    assert ok is False
+    assert value is None
+    assert err == "Enter a guess."
+
+
+def test_parse_guess_empty_string_returns_enter_a_guess():
+    ok, value, err = parse_guess("", 1, 20)
+    assert ok is False
+    assert value is None
+    assert err == "Enter a guess."
+
+
+def test_parse_guess_whitespace_string_returns_enter_a_guess():
+    ok, value, err = parse_guess("   ", 1, 20)
+    assert ok is False
+    assert value is None
+    assert err == "Enter a guess."
+
+
+def test_parse_guess_with_leading_trailing_space_returns_whole_number_prompt():
+    ok, value, err = parse_guess(" 10 ", 1, 20)
+    assert ok is False
+    assert value is None
+    assert err == "Enter a whole number between 1 and 20."
+
+
+def test_parse_guess_float_string_declined_as_not_number():
+    ok, value, err = parse_guess("10.0", 1, 20)
+    assert ok is False
+    assert value is None
+    assert err == "That is not a number."
+
+
+def test_parse_guess_non_integer_float_declined_as_not_number():
+    ok, value, err = parse_guess("10.5", 1, 20)
+    assert ok is False
+    assert value is None
+    assert err == "That is not a number."
+
+
+def test_parse_guess_negative_in_range_valid():
+    ok, value, err = parse_guess("-5", -10, 10)
+    assert ok is True
+    assert value == -5
+    assert err is None
+
+
+def test_parse_guess_negative_out_of_range_declined():
+    ok, value, err = parse_guess("-15", -10, 10)
+    assert ok is False
+    assert value is None
+    assert "between -10 and 10" in err
+
+
+def test_parse_guess_large_value_out_of_range_declined():
+    ok, value, err = parse_guess("999999", 1, 100)
+    assert ok is False
+    assert value is None
+    assert "between 1 and 100" in err
+
+
+def test_parse_guess_valid_integer_within_range():
+    ok, value, err = parse_guess("20", 1, 20)
+    assert ok is True
+    assert value == 20
+    assert err is None
+
 
 def test_winning_guess():
     # If the secret is 50 and guess is 50, it should be a win
@@ -37,13 +132,13 @@ def test_update_score_ends_zero_at_minimum_score():
     current_score = update_score(current_score, "Too High", 4, attempt_limit)
     assert current_score == 60
 
-    # wrong attempt 5 should reduce to 50
+    # wrong attempt 5 is final allowed attempt, score should become 0
     current_score = update_score(current_score, "Too Low", 5, attempt_limit)
-    assert current_score == 50
+    assert current_score == 0
 
-    # even extra wrong attempts cap at 0
+    # extra wrong attempts remain 0
     current_score = update_score(current_score, "Too Low", 6, attempt_limit)
-    assert current_score == 40
+    assert current_score == 0
 
 
 def test_update_score_win_does_not_change_score():

@@ -11,7 +11,7 @@ def get_range_for_difficulty(difficulty: str):
     return 1, 100
 
 #FIX: Refactored logic from app.py into logic_utils.py using Copilot Agent mode.
-def parse_guess(raw: str):
+def parse_guess(raw: str, low: int = None, high: int = None):
     """
     Parse user input into an int guess.
 
@@ -20,16 +20,31 @@ def parse_guess(raw: str):
     if raw is None:
         return False, None, "Enter a guess."
 
-    if raw == "":
+    raw = str(raw)
+    if raw.strip() == "":
         return False, None, "Enter a guess."
 
+    # Reject inputs containing whitespace anywhere (including around the number)
+    if raw != raw.strip():
+        if low is not None and high is not None:
+            return False, None, f"Enter a whole number between {low} and {high}."
+        return False, None, "Enter a whole number."
+
+    # Only allow integer digit strings with optional leading + or -.
+    maybe = raw
+    if maybe.startswith(('+', '-')):
+        maybe = maybe[1:]
+    if not maybe.isdigit():
+        return False, None, "That is not a number."
+
     try:
-        if "." in raw:
-            value = int(float(raw))
-        else:
-            value = int(raw)
+        value = int(raw)
     except Exception:
         return False, None, "That is not a number."
+
+    if low is not None and high is not None:
+        if value < low or value > high:
+            return False, None, f"Guess must be between {low} and {high}."
 
     return True, value, None
 
@@ -63,19 +78,17 @@ def update_score(current_score: int, outcome: str, attempt_number: int, attempt_
 
     Scoring rules:
     - Start at 100.
-    - Each wrong attempt loses 10 points.
+    - Each wrong attempt loses 10 points (unless this is the final allowed wrong attempt).
+    - On the final wrong allowed attempt, score becomes 0.
     - Score never goes below 0.
-    - If the player runs out of attempts without winning, score is 0.
-    - On a win, score stays as-is (after any previous wrong penalties).
+    - On a win, score stays as-is.
     """
     if outcome == "Win":
         return current_score
 
-    # Wrong guess penalty
-    next_score = max(current_score - 10, 0)
-
-    # If this is the last allowed attempt and the user still hasn't won, force 0.
+    # If this is the final allowed wrong attempt, game ends with score 0.
     if attempt_number >= attempt_limit:
         return 0
 
-    return next_score
+    # Wrong guess penalty for non-final attempts.
+    return max(current_score - 10, 0)
